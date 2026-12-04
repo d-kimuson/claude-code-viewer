@@ -23,6 +23,17 @@ describe("computeClaudeProjectFilePath", () => {
     }).pipe(Effect.provide(Path.layer)),
   );
 
+  it.live("locates the transcript directory for a project with spaces, dots, and underscores", () =>
+    Effect.gen(function* () {
+      const result = yield* computeClaudeProjectFilePath({
+        projectPath: "/home/me/My Apps/example_app.v2",
+        claudeProjectsDirPath: TEST_PROJECTS_DIR,
+      });
+
+      expect(result).toBe(`${TEST_PROJECTS_DIR}/-home-me-My-Apps-example-app-v2`);
+    }).pipe(Effect.provide(Path.layer)),
+  );
+
   it.live("末尾にスラッシュがある場合も正しく処理される", () =>
     Effect.gen(function* () {
       const projectPath = "/home/me/dev/example/";

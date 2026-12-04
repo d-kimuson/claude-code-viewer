@@ -9,5 +9,6 @@ export const computeClaudeProjectFilePath = (options: {
     const path = yield* Path.Path;
     const { projectPath, claudeProjectsDirPath } = options;
 
-    return path.join(claudeProjectsDirPath, projectPath.replace(/\/$/, "").replace(/\//g, "-"));
+    const directoryName = path.resolve(projectPath).replace(/[^a-zA-Z0-9]/g, "-");
+    return path.join(claudeProjectsDirPath, directoryName);
   });

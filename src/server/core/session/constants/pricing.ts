@@ -8,6 +8,7 @@
  */
 
 export type ModelName =
+  | "minimax-m4"
   | "minimax-m3"
   | "minimax-m2.7-highspeed"
   | "minimax-m2.7"
@@ -47,6 +48,12 @@ export const MINIMAX_M3_LONG_CONTEXT_PRICING: ModelPricing = {
 };
 
 export const MODEL_PRICING: Record<ModelName, ModelPricing> = {
+  "minimax-m4": {
+    input: 0.8,
+    output: 3.1,
+    cache_creation: 0,
+    cache_read: 0.05,
+  },
   "minimax-m3": {
     input: 0.3,
     output: 1.2,

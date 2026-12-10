@@ -227,22 +227,25 @@ describe("calculateTokenCost", () => {
     expect(result.breakdown.cacheReadUsd).toBeCloseTo(0.0005, 4);
   });
 
-  it("should use MiniMax-M4 rates even above the M3 long-context threshold", () => {
-    const usage: TokenUsage = {
-      input_tokens: 500_000,
-      output_tokens: 100_000,
-      cache_creation_input_tokens: 0,
-      cache_read_input_tokens: 100_000,
-    };
+  it.each(["MiniMax-M4", "minimax/minimax-m4"])(
+    "should use M4 rates for %s even above the M3 long-context threshold",
+    (model) => {
+      const usage: TokenUsage = {
+        input_tokens: 500_000,
+        output_tokens: 100_000,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 100_000,
+      };
 
-    const result = calculateTokenCost(usage, "MiniMax-M4");
+      const result = calculateTokenCost(usage, model);
 
-    expect(normalizeModelName("MiniMax-M4")).toBe("minimax-m4");
-    expect(result.breakdown.inputTokensUsd).toBeCloseTo(0.4);
-    expect(result.breakdown.outputTokensUsd).toBeCloseTo(0.31);
-    expect(result.breakdown.cacheReadUsd).toBeCloseTo(0.005);
-    expect(result.totalUsd).toBeCloseTo(0.715);
-  });
+      expect(normalizeModelName(model)).toBe("minimax-m4");
+      expect(result.breakdown.inputTokensUsd).toBeCloseTo(0.4);
+      expect(result.breakdown.outputTokensUsd).toBeCloseTo(0.31);
+      expect(result.breakdown.cacheReadUsd).toBeCloseTo(0.005);
+      expect(result.totalUsd).toBeCloseTo(0.715);
+    },
+  );
 
   it("should calculate the standard MiniMax-M3 tier at 512k total input tokens", () => {
     const usage: TokenUsage = {

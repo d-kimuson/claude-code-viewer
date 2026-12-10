@@ -65,7 +65,7 @@ export type CostCalculationResult = {
 export const normalizeModelName = (modelName: string): ModelName => {
   const normalized = modelName.toLowerCase();
 
-  if (normalized === "minimax-m4") {
+  if (normalized === "minimax-m4" || normalized === "minimax/minimax-m4") {
     return "minimax-m4";
   }
 

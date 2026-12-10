@@ -242,8 +242,8 @@ describe("calculateTokenCost", () => {
       expect(normalizeModelName(model)).toBe("minimax-m4");
       expect(result.breakdown.inputTokensUsd).toBeCloseTo(0.4);
       expect(result.breakdown.outputTokensUsd).toBeCloseTo(0.31);
-      expect(result.breakdown.cacheReadUsd).toBeCloseTo(0.005);
-      expect(result.totalUsd).toBeCloseTo(0.715);
+      expect(result.breakdown.cacheReadUsd).toBeCloseTo(0.005, 6);
+      expect(result.totalUsd).toBeCloseTo(0.715, 6);
     },
   );
 

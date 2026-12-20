@@ -1,5 +1,8 @@
 # Claude Code Viewer
 
+> [!CAUTION]
+> **This project is no longer maintained and the repository is archived.** v0.8.3 is the final release and includes a fix for a high-severity security issue ([GHSA-93v7-q3x8-fmxm](https://github.com/d-kimuson/claude-code-viewer/security/advisories/GHSA-93v7-q3x8-fmxm)). If you keep using it, upgrade to 0.8.3. See [#251](https://github.com/d-kimuson/claude-code-viewer/issues/251) for details.
+
 [![License](https://img.shields.io/github/license/d-kimuson/claude-code-viewer)](https://github.com/d-kimuson/claude-code-viewer/blob/main/LICENSE)
 [![CI](https://github.com/d-kimuson/claude-code-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/d-kimuson/claude-code-viewer/actions/workflows/ci.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/d-kimuson/claude-code-viewer)](https://github.com/d-kimuson/claude-code-viewer/releases)

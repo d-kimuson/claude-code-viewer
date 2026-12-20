@@ -47,6 +47,10 @@ import { createBasePathFetch } from "./hono/basePathFetch.ts";
 import { InitializeService } from "./hono/initialize.ts";
 import { injectBasePath } from "./hono/injectBasePath.ts";
 import { AuthMiddleware } from "./hono/middleware/auth.middleware.ts";
+import {
+  createHostValidationFetch,
+  resolveAllowedHosts,
+} from "./hono/middleware/hostValidation.ts";
 import { routes } from "./hono/routes/index.ts";
 import { DrizzleService } from "./lib/db/DrizzleService.ts";
 import { platformLayer } from "./lib/effect/layers.ts";
@@ -65,6 +69,7 @@ export const startServer = async (options: CliOptions) => {
   const ccvOptions = resolveCcvOptions(options);
   const apiOnly = ccvOptions.apiOnly === true;
   const { basePath } = ccvOptions;
+  const allowedHosts = resolveAllowedHosts(ccvOptions);
 
   if (!isDevelopment && !apiOnly) {
     const staticPath = await Effect.runPromise(
@@ -102,7 +107,7 @@ export const startServer = async (options: CliOptions) => {
   }
 
   const server = createAdaptorServer({
-    fetch: createBasePathFetch(basePath, honoApp.fetch),
+    fetch: createHostValidationFetch(allowedHosts, createBasePathFetch(basePath, honoApp.fetch)),
   });
 
   const program = Effect.gen(function* () {

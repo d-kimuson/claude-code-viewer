@@ -77,6 +77,7 @@ Options:
   --claude-dir <claude-dir>        Path to Claude directory
   --api-only                       Run in API-only mode without Web UI
   --base-path <path>               URL base path to serve the app under
+  --allowed-hosts <hosts>          Extra host names allowed to access the server (comma-separated)
 ```
 
 ### Remote Access via Tailscale (Mobile / PWA)
@@ -87,7 +88,7 @@ Claude Code Viewer works great as a persistent server you access from your phone
 2. **Start Claude Code Viewer** bound to all interfaces with a password:
 
    ```bash
-   claude-code-viewer --hostname 0.0.0.0 --port 3400 --password your-secret
+   claude-code-viewer --hostname 0.0.0.0 --port 3400 --password your-secret --allowed-hosts your-machine.ts.net
    ```
 
 3. **Access from your phone** via the Tailscale HTTPS URL (e.g. `https://your-machine.ts.net:3400`).
@@ -115,6 +116,8 @@ location /ccv/ {
 }
 ```
 
+If the reverse proxy is reached through a domain name, also pass that host name with `--allowed-hosts` (e.g. `--allowed-hosts viewer.example.com`). See [Host and Origin Validation](#host-and-origin-validation).
+
 The base path accepts nested URL-safe segments such as `/tools/ccv`. Values containing traversal segments, backslashes, query strings, fragments, spaces, or percent-encoding are rejected.
 
 ## Configuration
@@ -123,19 +126,20 @@ The base path accepts nested URL-safe segments such as `/tools/ccv`. Values cont
 
 Claude Code Viewer can be configured using command-line options or environment variables. Command-line options take precedence over environment variables.
 
-| Command-Line Option             | Environment Variable        | Description                                                                                                                                                                                                                                                                                                    | Default       |
-| ------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `-p, --port <port>`             | `PORT`                      | Port number for Claude Code Viewer to run on                                                                                                                                                                                                                                                                   | `3000`        |
-| `-h, --hostname <hostname>`     | `HOSTNAME`                  | Hostname to listen on for remote access                                                                                                                                                                                                                                                                        | `localhost`   |
-| `-v, --verbose`                 | —                           | Enable verbose debug logging. Outputs detailed server-side logs to stderr for troubleshooting                                                                                                                                                                                                                  | (unset)       |
-| `-P, --password <password>`     | `CCV_PASSWORD`              | Password for authentication. When set, enables password-based authentication to protect access to Claude Code Viewer. All `/api` routes (except login, logout, check, config, and version endpoints) require authentication. If not set, authentication is disabled and the application is publicly accessible | (none)        |
-| `-e, --executable <executable>` | `CCV_CC_EXECUTABLE_PATH`    | Path to Claude Code installation. If not set, uses system PATH installation, or falls back to bundled version from dependencies                                                                                                                                                                                | (auto-detect) |
-| `--claude-dir <claude-dir>`     | `CCV_GLOBAL_CLAUDE_DIR`     | Path to Claude directory where session logs are stored                                                                                                                                                                                                                                                         | `~/.claude`   |
-| `--terminal-disabled`           | `CCV_TERMINAL_DISABLED`     | Disable the in-app terminal panel when set to `1`/`true` (env) or when the flag is present (CLI)                                                                                                                                                                                                               | (unset)       |
-| `--terminal-shell <path>`       | `CCV_TERMINAL_SHELL`        | Shell executable for terminal sessions (e.g. `/bin/zsh`)                                                                                                                                                                                                                                                       | (auto-detect) |
-| `--terminal-unrestricted`       | `CCV_TERMINAL_UNRESTRICTED` | When set to `1` (env) or when the flag is present (CLI), disables the restricted shell flags for bash                                                                                                                                                                                                          | (unset)       |
-| `--api-only`                    | `CCV_API_ONLY`              | Run in API-only mode. Disables Web UI, terminal WebSocket, and non-essential endpoints. Only core API routes (`/api/version`, `/api/config`, `/api/projects`, `/api/claude-code`, `/api/search`, `/api/sse`) are exposed. Useful for integrating with external tools like n8n                                  | (unset)       |
-| `--base-path <path>`            | `CCV_BASE_PATH`             | Serve the UI, API, SSE, terminal WebSocket, authentication cookies, and PWA under a URL prefix such as `/ccv`                                                                                                                                                                                                  | `/`           |
+| Command-Line Option             | Environment Variable        | Description                                                                                                                                                                                                                                                                                                                               | Default       |
+| ------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `-p, --port <port>`             | `PORT`                      | Port number for Claude Code Viewer to run on                                                                                                                                                                                                                                                                                              | `3000`        |
+| `-h, --hostname <hostname>`     | `HOSTNAME`                  | Hostname to listen on for remote access                                                                                                                                                                                                                                                                                                   | `localhost`   |
+| `-v, --verbose`                 | —                           | Enable verbose debug logging. Outputs detailed server-side logs to stderr for troubleshooting                                                                                                                                                                                                                                             | (unset)       |
+| `-P, --password <password>`     | `CCV_PASSWORD`              | Password for authentication. When set, enables password-based authentication to protect access to Claude Code Viewer. All `/api` routes (except login, logout, check, config, and version endpoints) require authentication. If not set, authentication is disabled and the application is publicly accessible                            | (none)        |
+| `-e, --executable <executable>` | `CCV_CC_EXECUTABLE_PATH`    | Path to Claude Code installation. If not set, uses system PATH installation, or falls back to bundled version from dependencies                                                                                                                                                                                                           | (auto-detect) |
+| `--claude-dir <claude-dir>`     | `CCV_GLOBAL_CLAUDE_DIR`     | Path to Claude directory where session logs are stored                                                                                                                                                                                                                                                                                    | `~/.claude`   |
+| `--terminal-disabled`           | `CCV_TERMINAL_DISABLED`     | Disable the in-app terminal panel when set to `1`/`true` (env) or when the flag is present (CLI)                                                                                                                                                                                                                                          | (unset)       |
+| `--terminal-shell <path>`       | `CCV_TERMINAL_SHELL`        | Shell executable for terminal sessions (e.g. `/bin/zsh`)                                                                                                                                                                                                                                                                                  | (auto-detect) |
+| `--terminal-unrestricted`       | `CCV_TERMINAL_UNRESTRICTED` | When set to `1` (env) or when the flag is present (CLI), disables the restricted shell flags for bash                                                                                                                                                                                                                                     | (unset)       |
+| `--api-only`                    | `CCV_API_ONLY`              | Run in API-only mode. Disables Web UI, terminal WebSocket, and non-essential endpoints. Only core API routes (`/api/version`, `/api/config`, `/api/projects`, `/api/claude-code`, `/api/search`, `/api/sse`) are exposed. Useful for integrating with external tools like n8n                                                             | (unset)       |
+| `--base-path <path>`            | `CCV_BASE_PATH`             | Serve the UI, API, SSE, terminal WebSocket, authentication cookies, and PWA under a URL prefix such as `/ccv`                                                                                                                                                                                                                             | `/`           |
+| `--allowed-hosts <hosts>`       | `CCV_ALLOWED_HOSTS`         | Comma-separated host names allowed in the `Host` / `Origin` headers, in addition to `localhost`, `*.localhost`, IP addresses, and the `--hostname` value. Required when you access Claude Code Viewer through a domain name (reverse proxy, custom hostname). An entry starting with `.` (e.g. `.example.com`) also allows all subdomains | (none)        |
 
 **Breaking Change**: Environment variable names have been changed. If you're using environment variables, update them as follows:
 
@@ -151,6 +155,16 @@ When `--password` / `CCV_PASSWORD` is set, all `/api` routes (except auth-relate
 2. **Authorization header**: Send `Authorization: Bearer <password>` on each request.
 
 If no password is configured, API authentication is disabled.
+
+### Host and Origin Validation
+
+To protect against DNS rebinding and cross-site requests (including the terminal WebSocket), Claude Code Viewer only accepts requests whose `Host` header is `localhost`, a subdomain of `.localhost`, an IP address, or the host given to `--hostname`. State-changing requests (anything other than `GET` / `HEAD` / `OPTIONS`) and terminal WebSocket connections that send an `Origin` header must also come from the same origin as the request, from `localhost` or a loopback address, or from a host given to `--hostname` / `--allowed-hosts`. Other requests are rejected with `403 Forbidden`.
+
+When you access Claude Code Viewer through a domain name, such as a reverse proxy, a Tailscale MagicDNS name, or a custom entry in `/etc/hosts`, add it with `--allowed-hosts` or `CCV_ALLOWED_HOSTS`:
+
+```bash
+claude-code-viewer --allowed-hosts viewer.example.com,.ts.net
+```
 
 ### User Settings
 

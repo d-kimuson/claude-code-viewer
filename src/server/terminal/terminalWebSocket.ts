@@ -8,6 +8,7 @@ import { joinBasePath } from "../../lib/base-path/basePath.ts";
 import { CcvOptionsService } from "../core/platform/services/CcvOptionsService.ts";
 import { TerminalService } from "../core/terminal/TerminalService.ts";
 import { AuthMiddleware } from "../hono/middleware/auth.middleware.ts";
+import { isAllowedUpgradeRequest, resolveAllowedHosts } from "../hono/middleware/hostValidation.ts";
 
 type ServerMessage =
   | { type: "hello"; sessionId: string; seq: number }
@@ -67,6 +68,10 @@ export const setupTerminalWebSocket = (server: ServerType) =>
     const ccvOptionsService = yield* CcvOptionsService;
     const basePath = yield* ccvOptionsService.getCcvOptions("basePath");
     const terminalPath = joinBasePath(basePath, "/ws/terminal");
+    const allowedHosts = resolveAllowedHosts({
+      hostname: yield* ccvOptionsService.getCcvOptions("hostname"),
+      allowedHosts: yield* ccvOptionsService.getCcvOptions("allowedHosts"),
+    });
     const terminalService = yield* TerminalService;
     const { getAuthState } = yield* AuthMiddleware;
     const { authEnabled, validSessionToken } = yield* getAuthState;
@@ -78,6 +83,17 @@ export const setupTerminalWebSocket = (server: ServerType) =>
     server.on("upgrade", (req: IncomingMessage, socket: Duplex, head: Buffer) => {
       const url = new URL(req.url ?? "/", baseUrlForRequest(req));
       if (url.pathname !== terminalPath) return;
+
+      if (
+        !isAllowedUpgradeRequest(
+          { host: req.headers.host, origin: req.headers.origin },
+          allowedHosts,
+        )
+      ) {
+        socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+        socket.destroy();
+        return;
+      }
 
       if (authEnabled) {
         const cookies = parseCookies(req.headers.cookie);

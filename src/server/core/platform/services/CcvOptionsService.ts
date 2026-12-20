@@ -14,6 +14,7 @@ export type CliOptions = {
   terminalUnrestricted?: boolean | undefined;
   apiOnly?: boolean | undefined;
   basePath?: string | undefined;
+  allowedHosts?: string | undefined;
 };
 
 export type CcvOptions = {
@@ -28,6 +29,7 @@ export type CcvOptions = {
   terminalUnrestricted?: boolean | undefined;
   apiOnly?: boolean | undefined;
   basePath: string;
+  allowedHosts: string[];
 };
 
 const getOptionalEnv = (key: string): string | undefined => {
@@ -40,6 +42,12 @@ const isFlagEnabled = (value: string | undefined) => {
   if (value === undefined || value === "") return false;
   return value === "1" || value.toLowerCase() === "true";
 };
+
+const parseAllowedHosts = (value: string | undefined): string[] =>
+  (value ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== "");
 
 export const resolveCcvOptions = (cliOptions?: CliOptions): CcvOptions => {
   return {
@@ -60,6 +68,9 @@ export const resolveCcvOptions = (cliOptions?: CliOptions): CcvOptions => {
     apiOnly:
       cliOptions?.apiOnly ?? (isFlagEnabled(getOptionalEnv("CCV_API_ONLY")) ? true : undefined),
     basePath: normalizeBasePath(cliOptions?.basePath ?? getOptionalEnv("CCV_BASE_PATH")),
+    allowedHosts: parseAllowedHosts(
+      cliOptions?.allowedHosts ?? getOptionalEnv("CCV_ALLOWED_HOSTS"),
+    ),
   };
 };
 

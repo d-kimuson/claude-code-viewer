@@ -1,7 +1,7 @@
 import { describe, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { expect } from "vitest";
-import { CcvOptionsService } from "./CcvOptionsService.ts";
+import { afterEach, expect, vi } from "vitest";
+import { CcvOptionsService, resolveCcvOptions } from "./CcvOptionsService.ts";
 
 describe("CcvOptionsService", () => {
   it.live("returns options before CLI options are loaded", () =>
@@ -58,4 +58,46 @@ describe("CcvOptionsService", () => {
       expect(verbose).toBeUndefined();
     }).pipe(Effect.provide(CcvOptionsService.Live)),
   );
+
+  it.live("parses comma-separated allowed hosts from CLI", () =>
+    Effect.gen(function* () {
+      const ccvOptionsService = yield* CcvOptionsService;
+
+      yield* ccvOptionsService.loadCliOptions({
+        port: "3000",
+        hostname: "localhost",
+        allowedHosts: " viewer.example, .example.com ,,",
+      });
+
+      const allowedHosts = yield* ccvOptionsService.getCcvOptions("allowedHosts");
+      expect(allowedHosts).toEqual(["viewer.example", ".example.com"]);
+    }).pipe(Effect.provide(CcvOptionsService.Live)),
+  );
+});
+
+describe("resolveCcvOptions allowedHosts", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("defaults to an empty list", () => {
+    vi.stubEnv("CCV_ALLOWED_HOSTS", undefined);
+    expect(resolveCcvOptions({ port: "3000", hostname: "localhost" }).allowedHosts).toEqual([]);
+  });
+
+  it("falls back to CCV_ALLOWED_HOSTS", () => {
+    vi.stubEnv("CCV_ALLOWED_HOSTS", "a.example,b.example");
+    expect(resolveCcvOptions({ port: "3000", hostname: "localhost" }).allowedHosts).toEqual([
+      "a.example",
+      "b.example",
+    ]);
+  });
+
+  it("prefers the CLI option over CCV_ALLOWED_HOSTS", () => {
+    vi.stubEnv("CCV_ALLOWED_HOSTS", "env.example");
+    expect(
+      resolveCcvOptions({ port: "3000", hostname: "localhost", allowedHosts: "cli.example" })
+        .allowedHosts,
+    ).toEqual(["cli.example"]);
+  });
 });
